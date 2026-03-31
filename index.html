@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEFA Grant Hub — Jewish Education Fund of America</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✡</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'DM Sans','Segoe UI',system-ui,sans-serif;background:#FAFAF7;color:#1a1a1a}
+    ::selection{background:#C9A84C33}
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#D1D5DB;border-radius:3px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .fi{animation:fadeIn .3s ease-out}
+    input,textarea,select,button{font-family:inherit}
+    a{color:#1B2A4A}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const{useState,useEffect,useCallback}=React;
+
+const GRANTS=[
+  {id:"avi-chai",name:"The AVI CHAI Foundation Legacy Grants",funder:"AVI CHAI Foundation",amount:"$25,000 – $250,000",deadline:"Rolling",category:"Jewish Education",fit:98,description:"Supports Jewish day school education, literacy, and programs strengthening Jewish identity among youth.",url:"https://avichai.org",status:"not_started",requirements:["501(c)(3) status","Jewish education focus","Program budget","Board list"],tips:"Emphasize measurable student outcomes. AVI CHAI values innovation in Jewish pedagogy."},
+  {id:"schusterman",name:"Schusterman Family Philanthropies",funder:"Schusterman Foundation",amount:"$10,000 – $500,000",deadline:"By invitation / LOI",category:"Jewish Education",fit:95,description:"Invests in Jewish education, youth leadership, and community building.",url:"https://schusterman.org",status:"not_started",requirements:["Letter of Inquiry","501(c)(3) status","Strategic plan","Financial statements"],tips:"Focus on equity and access. Schusterman prioritizes diversity and inclusion."},
+  {id:"covenant",name:"The Covenant Foundation Signature Grants",funder:"The Covenant Foundation",amount:"$25,000 – $100,000",deadline:"Annual – typically February",category:"Jewish Education",fit:94,description:"Awards grants to innovative Jewish educators and organizations.",url:"https://covenantfn.org",status:"not_started",requirements:["Nomination or application","Detailed program plan","Budget narrative","Letters of support"],tips:"Highlight innovative approaches to Torah education. Values creativity and scalability."},
+  {id:"jim-joseph",name:"Jim Joseph Foundation Grants",funder:"Jim Joseph Foundation",amount:"$50,000 – $1,000,000",deadline:"By invitation",category:"Jewish Education",fit:92,description:"One of the largest funders of Jewish education in America.",url:"https://jimjosephfoundation.org",status:"not_started",requirements:["Invitation only – LOI recommended","Multi-year plan","Evaluation framework","Audited financials"],tips:"Build relationship first. Values evidence-based approaches and sustainability."},
+  {id:"marcus",name:"Marcus Foundation Education Grants",funder:"The Marcus Foundation",amount:"$10,000 – $100,000",deadline:"Rolling",category:"Education / Faith-Based",fit:90,description:"Supports Jewish causes, education, and community development.",url:"https://marcusfoundation.org",status:"not_started",requirements:["501(c)(3) status","Program description","Budget","Impact metrics"],tips:"Emphasize entrepreneurial approach. Values free enterprise principles in education."},
+  {id:"sgo-startup",name:"EdChoice SGO Startup Assistance",funder:"EdChoice / State Programs",amount:"$5,000 – $50,000",deadline:"Varies by state",category:"SGO Operations",fit:93,description:"Startup grants for new SGOs preparing for the Education Freedom Tax Credit launching in 2027.",url:"https://edchoice.org",status:"not_started",requirements:["SGO formation documents","State opt-in confirmation","Operational plan","Compliance framework"],tips:"Demonstrate readiness for 2027 launch. Show understanding of federal SGO requirements."},
+  {id:"tikvah",name:"Tikvah Fund Education Grants",funder:"Tikvah Fund",amount:"$10,000 – $150,000",deadline:"Rolling / LOI",category:"Jewish Education",fit:91,description:"Supports Jewish institutions cultivating intellectual excellence rooted in Jewish thought.",url:"https://tikvahfund.org",status:"not_started",requirements:["Letter of inquiry","Curriculum overview","Organizational history","Board information"],tips:"Values intellectual rigor with Jewish tradition. Emphasize Torah study as foundational."},
+  {id:"maimonides",name:"Maimonides Fund",funder:"Maimonides Fund",amount:"$25,000 – $500,000",deadline:"By invitation / LOI",category:"Jewish Education",fit:89,description:"Supports Orthodox Jewish education and programs strengthening Jewish life in America.",url:"https://maimonidesfund.org",status:"not_started",requirements:["Letter of inquiry","Program details","Budget","Leadership bios"],tips:"Strong fit for Orthodox education. Emphasize traditional Jewish values."},
+  {id:"walton",name:"Walton Family Foundation – School Choice",funder:"Walton Family Foundation",amount:"$25,000 – $500,000",deadline:"LOI – Rolling",category:"School Choice / SGO",fit:87,description:"Major funder of school choice and scholarship programs nationwide.",url:"https://waltonfamilyfoundation.org",status:"not_started",requirements:["Letter of inquiry","Theory of change","Budget","Capacity assessment"],tips:"Position JEFA as expanding options for underserved Jewish families."},
+  {id:"legacy-heritage",name:"Legacy Heritage Fund",funder:"Legacy Heritage Fund",amount:"$25,000 – $200,000",deadline:"Annual cycle",category:"Jewish Education",fit:88,description:"Supports Jewish day schools and programs fostering Jewish continuity.",url:"https://legacyheritagefund.org",status:"not_started",requirements:["Full application","Three-year plan","Budget projections","Evaluation plan"],tips:"Emphasize sustainability and community partnerships. Values programs that scale."},
+  {id:"christian-allies",name:"ICEJ / Christian Zionist Grants",funder:"ICEJ & Christian Zionist Orgs",amount:"$5,000 – $50,000",deadline:"Rolling",category:"Interfaith / Education",fit:85,description:"Christian organizations funding Jewish education. Aligns with JEFA's covenant partnership model.",url:"https://icej.org",status:"not_started",requirements:["Program description","Partnership framework","Impact narrative","Budget"],tips:"Your interfaith covenant model is a strong differentiator."},
+  {id:"delaware-community",name:"Delaware Community Foundation Grants",funder:"Delaware Community Foundation",amount:"$1,000 – $25,000",deadline:"Varies",category:"Community / Education",fit:82,description:"Supports education and community development in Delaware.",url:"https://delcf.org",status:"not_started",requirements:["501(c)(3) status","Delaware connection","Program budget","Board list"],tips:"Local grants are less competitive. Emphasize community roots."}
+];
+
+const ST={not_started:{l:"Not Started",c:"#6B7280",b:"#F3F4F6"},researching:{l:"Researching",c:"#D97706",b:"#FEF3C7"},drafting:{l:"Drafting",c:"#2563EB",b:"#DBEAFE"},submitted:{l:"Submitted",c:"#7C3AED",b:"#EDE9FE"},awarded:{l:"Awarded!",c:"#059669",b:"#D1FAE5"},declined:{l:"Declined",c:"#DC2626",b:"#FEE2E2"}};
+const CATS=["All","Jewish Education","SGO Operations","School Choice / SGO","Education / Faith-Based","Interfaith / Education","Community / Education"];
+const SUGG=["Jewish day school grants 2026","SGO startup funding scholarship granting organization","Orthodox Jewish education foundation grants","school choice K-12 scholarship funding","faith-based education grants nonprofits","interfaith partnership education grants","Delaware education nonprofit grants","Education Freedom Tax Credit SGO funding"];
+
+function load(k,fb){try{const v=localStorage.getItem(k);return v?JSON.parse(v):fb}catch{return fb}}
+function persist(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+
+function App(){
+  const[grants,setGrants]=useState(()=>load("jefa-g",GRANTS));
+  const[tab,setTab]=useState("discover");
+  const[sel,setSel]=useState(null);
+  const[catF,setCatF]=useState("All");
+  const[search,setSearch]=useState("");
+  const[org,setOrg]=useState(()=>load("jefa-o",{name:"Jewish Education Fund of America (JEFA)",mission:"Support Orthodox Jewish children's Torah education through the Education Freedom Tax Credit, fostering a covenant partnership between Christians and Jewish families.",founded:"2025",location:"Delaware",taxStatus:"501(c)(3) – Scholarship Granting Organization",budget:"",served:"",programs:""}));
+  const[showS,setShowS]=useState(false);
+  const[drafts,setDrafts]=useState(()=>load("jefa-d",[]));
+  const[dg,setDg]=useState(null);
+  const[dt,setDt]=useState("");
+  const[isGen,setIsGen]=useState(false);
+  const[apiKey,setApiKey]=useState(()=>load("jefa-k",""));
+  const[webQ,setWebQ]=useState("");
+  const[webR,setWebR]=useState("");
+  const[isWS,setIsWS]=useState(false);
+  const[hist,setHist]=useState(()=>load("jefa-h",[]));
+  const[copied,setCopied]=useState(false);
+
+  useEffect(()=>{persist("jefa-g",grants)},[grants]);
+  useEffect(()=>{persist("jefa-o",org)},[org]);
+  useEffect(()=>{persist("jefa-d",drafts)},[drafts]);
+  useEffect(()=>{persist("jefa-k",apiKey)},[apiKey]);
+  useEffect(()=>{persist("jefa-h",hist)},[hist]);
+
+  const setStatus=(id,s)=>setGrants(p=>p.map(g=>g.id===id?{...g,status:s}:g));
+  const filtered=grants.filter(g=>{const mc=catF==="All"||g.category===catF;if(!search.trim())return mc;const q=search.toLowerCase();return mc&&[g.name,g.funder,g.description,g.category,g.amount,g.tips,...g.requirements].some(f=>f.toLowerCase().includes(q))});
+  const tracked=grants.filter(g=>g.status!=="not_started");
+  const copy=t=>{navigator.clipboard.writeText(t);setCopied(true);setTimeout(()=>setCopied(false),2000)};
+
+  const headers=()=>{const h={"Content-Type":"application/json"};if(apiKey){h["x-api-key"]=apiKey;h["anthropic-version"]="2023-06-01";h["anthropic-dangerous-direct-browser-access"]="true"}return h};
+
+  const doWebSearch=async(query)=>{
+    const q=query||webQ;if(!q.trim())return;
+    setIsWS(true);setWebR("");setTab("search");
+    try{
+      const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:headers(),body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,tools:[{type:"web_search_20250305",name:"web_search"}],messages:[{role:"user",content:`You are a grant researcher for the Jewish Education Fund of America (JEFA), a Scholarship Granting Organization supporting Orthodox Jewish children's Torah education through the Education Freedom Tax Credit. Based in Delaware with an interfaith covenant partnership model.
+
+Search the web for: ${q}
+
+Find real grant opportunities JEFA could apply to. For each:
+
+GRANT NAME: [Name]
+FUNDER: [Organization]
+AMOUNT: [Range]
+DEADLINE: [Date/Rolling/By invitation]
+URL: [Link if found]
+WHY IT FITS JEFA: [2-3 sentences]
+
+Then provide 2-3 actionable NEXT STEPS. Only include real grants.`}]})});
+      const data=await res.json();
+      if(data.error){setWebR("⚠ API Error: "+(data.error.message||JSON.stringify(data.error))+"\n\nCheck your API key in Settings.")}
+      else{const txt=data.content?.map(b=>b.type==="text"?b.text:"").filter(Boolean).join("\n")||"No results found.";setWebR(txt);const e={q,results:txt,ts:new Date().toISOString()};setHist(p=>[e,...p.slice(0,9)])}
+    }catch(e){setWebR("⚠ Error: "+e.message+"\n\nMake sure your Anthropic API key is set in Settings.")}
+    setIsWS(false);
+  };
+
+  const genDraft=async(grant)=>{
+    setDg(grant);setDt("");setIsGen(true);setTab("draft");
+    if(!apiKey){setDt("⚠ API Key Required\n\nTo generate AI drafts, add your Anthropic API key in ⚙ Settings.\n\nGet one at console.anthropic.com\n\n---\n\nMANUAL TEMPLATE:\n\n[Date]\n\n"+grant.funder+"\n\nDear [Contact],\n\nI write on behalf of "+org.name+" to request funding through "+grant.name+".\n\n"+org.mission+"\n\nAs a newly established SGO, JEFA will leverage the Education Freedom Tax Credit (effective Jan 2027) to provide scholarships for Orthodox Jewish children's Torah education.\n\n[Describe programs and goals]\n\nWe request [amount] for [specific use]. We welcome the opportunity to discuss partnership.\n\nWith gratitude,\n[Your Name]\n"+org.name);setIsGen(false);return}
+    try{
+      const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:headers(),body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:`Professional grant writer. Write a compelling LOI for:
+
+APPLICANT: ${org.name} | Mission: ${org.mission} | Founded: ${org.founded} | Location: ${org.location} | Status: ${org.taxStatus} | Budget: ${org.budget||"Pre-revenue startup"} | Served: ${org.served||"Preparing to serve Orthodox Jewish K-12 students"} | Programs: ${org.programs||"EFTC scholarship admin; donor engagement; interfaith partnerships"}
+
+GRANT: ${grant.name} by ${grant.funder} | Amount: ${grant.amount} | Desc: ${grant.description} | Reqs: ${grant.requirements.join(", ")} | Tips: ${grant.tips}
+
+Write 400-500 word professional LOI: compelling hook, clear ask, mission+EFTC opportunity, unique SGO value, next steps, warm closing. No markdown.`}]})});
+      const data=await res.json();
+      if(data.error){setDt("⚠ Error: "+(data.error.message||"Unknown error"))}
+      else{const txt=data.content?.map(b=>b.type==="text"?b.text:"").join("")||"Error generating.";setDt(txt);setDrafts(p=>[{id:Date.now(),grantName:grant.name,funder:grant.funder,content:txt,ts:new Date().toISOString()},...p])}
+    }catch(e){setDt("⚠ Error: "+e.message)}
+    setIsGen(false);
+  };
+
+  const Spin=()=><><div style={{width:44,height:44,border:"3px solid #E5E1D8",borderTopColor:"#C9A84C",borderRadius:"50%",margin:"0 auto 16px",animation:"spin 1s linear infinite"}}/></>;
+
+  return(
+  <div style={{minHeight:"100vh"}}>
+    {/* Header */}
+    <div style={{background:"linear-gradient(135deg,#1B2A4A 0%,#2D1B4E 50%,#1B2A4A 100%)",padding:"24px 24px 16px"}}>
+      <div style={{maxWidth:960,margin:"0 auto"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14,flexWrap:"wrap",gap:10}}>
+          <div style={{display:"flex",alignItems:"center",gap:12}}>
+            <div style={{width:40,height:40,borderRadius:8,background:"linear-gradient(135deg,#C9A84C,#E8D48B)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,fontWeight:700,color:"#1B2A4A",fontFamily:"'Newsreader',Georgia,serif"}}>ש</div>
+            <div>
+              <h1 style={{margin:0,fontSize:22,fontWeight:700,color:"#E8D48B",fontFamily:"'Newsreader',Georgia,serif"}}>JEFA Grant Hub</h1>
+              <p style={{margin:0,fontSize:11,color:"#A8B4CC",letterSpacing:"1.5px",textTransform:"uppercase"}}>Jewish Education Fund of America</p>
+            </div>
+          </div>
+          <button onClick={()=>setShowS(!showS)} style={{background:"rgba(255,255,255,0.1)",border:"1px solid rgba(255,255,255,0.15)",color:"#C9A84C",padding:"8px 16px",borderRadius:6,cursor:"pointer",fontSize:13,fontWeight:500}}>⚙ Settings</button>
+        </div>
+        <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
+          {[{id:"discover",l:"📋 My Grants",n:grants.length},{id:"search",l:"🌐 Find New Grants",n:null},{id:"tracker",l:"📊 Pipeline",n:tracked.length},{id:"draft",l:"✨ Drafts",n:drafts.length}].map(t=>(
+            <button key={t.id} onClick={()=>setTab(t.id)} style={{padding:"10px 16px",border:"none",cursor:"pointer",borderRadius:"8px 8px 0 0",fontSize:13,fontWeight:600,background:tab===t.id?"#FAFAF7":"rgba(255,255,255,0.06)",color:tab===t.id?"#1B2A4A":"#A8B4CC",transition:"all 0.2s"}}>
+              {t.l}{t.n!==null&&<span style={{marginLeft:6,padding:"2px 7px",borderRadius:10,fontSize:11,background:tab===t.id?"#1B2A4A":"rgba(255,255,255,0.1)",color:tab===t.id?"#E8D48B":"#8896AE"}}>{t.n}</span>}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div style={{maxWidth:960,margin:"0 auto",padding:"0 24px 40px"}}>
+
+    {/* Settings */}
+    {showS&&(
+      <div className="fi" style={{background:"#fff",border:"1px solid #E5E1D8",borderRadius:12,padding:24,marginTop:20}}>
+        <h3 style={{margin:"0 0 4px",fontSize:16,color:"#1B2A4A",fontFamily:"'Newsreader',Georgia,serif"}}>Settings</h3>
+        <p style={{fontSize:13,color:"#6B7280",margin:"0 0 16px"}}>API key + org details power your grant searches and draft generation.</p>
+        <div style={{background:"#FFFBEB",border:"1px solid #FDE68A",borderRadius:8,padding:16,marginBottom:20}}>
+          <label style={{fontSize:12,fontWeight:700,color:"#92400E",display:"block",marginBottom:6}}>🔑 Anthropic API Key (required for AI features)</label>
+          <input type="password" value={apiKey} onChange={e=>setApiKey(e.target.value)} placeholder="sk-ant-..."
+            style={{width:"100%",padding:"8px 12px",border:"1px solid #FDE68A",borderRadius:6,fontSize:13,background:"#fff",boxSizing:"border-box"}}/>
+          <p style={{fontSize:11,color:"#92400E",margin:"6px 0 0"}}>Get yours at <a href="https://console.anthropic.com" target="_blank" style={{color:"#92400E"}}>console.anthropic.com</a>. Stored only in your browser.</p>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+          {[{k:"name",l:"Organization Name"},{k:"mission",l:"Mission",w:true},{k:"founded",l:"Founded"},{k:"location",l:"Location"},{k:"taxStatus",l:"Tax Status"},{k:"budget",l:"Budget"},{k:"served",l:"Served"},{k:"programs",l:"Programs",w:true}].map(f=>(
+            <div key={f.k} style={{gridColumn:f.w?"1/-1":undefined}}>
+              <label style={{fontSize:12,fontWeight:600,color:"#4B5563",display:"block",marginBottom:4}}>{f.l}</label>
+              {f.w?<textarea value={org[f.k]} onChange={e=>setOrg(p=>({...p,[f.k]:e.target.value}))} rows={3} style={{width:"100%",padding:"8px 12px",border:"1px solid #D1D5DB",borderRadius:6,fontSize:13,resize:"vertical",boxSizing:"border-box",fontFamily:"inherit"}}/>
+                :<input value={org[f.k]} onChange={e=>setOrg(p=>({...p,[f.k]:e.target.value}))} style={{width:"100%",padding:"8px 12px",border:"1px solid #D1D5DB",borderRadius:6,fontSize:13,boxSizing:"border-box",fontFamily:"inherit"}}/>}
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {/* 🌐 FIND NEW GRANTS */}
+    {tab==="search"&&(
+      <div style={{marginTop:24}}>
+        <div style={{background:"linear-gradient(135deg,#1B2A4A,#2D1B4E)",borderRadius:14,padding:"28px 24px",marginBottom:20}}>
+          <h2 style={{margin:"0 0 6px",color:"#E8D48B",fontFamily:"'Newsreader',Georgia,serif",fontSize:20}}>🌐 Search the Web for Grant Opportunities</h2>
+          <p style={{margin:"0 0 16px",color:"#A8B4CC",fontSize:13,lineHeight:1.5}}>AI-powered web search finds real grants matching JEFA's mission. Click a suggestion or type your own.</p>
+          <div style={{display:"flex",gap:8}}>
+            <input type="text" value={webQ} onChange={e=>setWebQ(e.target.value)} onKeyDown={e=>e.key==="Enter"&&doWebSearch()}
+              placeholder="e.g. Jewish education grants, SGO funding..."
+              style={{flex:1,padding:"12px 16px",border:"2px solid rgba(201,168,76,0.3)",borderRadius:8,fontSize:14,background:"rgba(255,255,255,0.95)",boxSizing:"border-box",outline:"none"}}/>
+            <button onClick={()=>doWebSearch()} disabled={isWS||!webQ.trim()}
+              style={{padding:"12px 24px",borderRadius:8,border:"none",background:isWS?"#6B7280":"linear-gradient(135deg,#C9A84C,#E8D48B)",color:"#1B2A4A",fontSize:14,fontWeight:700,cursor:isWS?"default":"pointer",whiteSpace:"nowrap",opacity:!webQ.trim()?0.5:1}}>
+              {isWS?"Searching...":"🔍 Search"}
+            </button>
+          </div>
+          <div style={{marginTop:12}}>
+            <p style={{fontSize:11,color:"#8896AE",marginBottom:6,textTransform:"uppercase",letterSpacing:"0.5px"}}>Suggested:</p>
+            <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+              {SUGG.map(s=><button key={s} onClick={()=>{setWebQ(s);doWebSearch(s)}} style={{padding:"5px 12px",borderRadius:16,border:"1px solid rgba(255,255,255,0.15)",background:"rgba(255,255,255,0.08)",color:"#C9A84C",fontSize:11,cursor:"pointer",whiteSpace:"nowrap"}}>{s}</button>)}
+            </div>
+          </div>
+        </div>
+
+        {isWS&&<div style={{background:"#fff",border:"1px solid #E5E1D8",borderRadius:12,padding:48,textAlign:"center"}}><Spin/><h3 style={{margin:"0 0 8px",color:"#1B2A4A",fontFamily:"'Newsreader',Georgia,serif"}}>Searching the web...</h3><p style={{color:"#6B7280",fontSize:13}}>Finding grants matching JEFA's mission</p></div>}
+
+        {webR&&!isWS&&(
+          <div className="fi" style={{background:"#fff",border:"1px solid #E5E1D8",borderRadius:12,padding:24,marginBottom:20}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16,flexWrap:"wrap",gap:10}}>
+              <h3 style={{margin:0,color:"#1B2A4A",fontFamily:"'Newsreader',Georgia,serif",fontSize:18}}>🎯 Results</h3>
+              <div style={{display:"flex",gap:8}}>
+                <button onClick={()=>copy(webR)} style={{padding:"6px 14px",borderRadius:6,border:"1px solid #D1D5DB",background:copied?"#D1FAE5":"#fff",color:copied?"#059669":"#374151",fontSize:12,cursor:"pointer"}}>{copied?"✓ Copied":"📋 Copy"}</button>
+                <button onClick={()=>{setWebR("");setWebQ("")}} style={{padding:"6px 14px",borderRadius:6,border:"1px solid #D1D5DB",background:"#fff",color:"#374151",fontSize:12,cursor:"pointer"}}>🔄 New Search</button>
+              </div>
+            </div>
+            <div style={{background:"#FAFAF7",border:"1px solid #E5E1D8",borderRadius:8,padding:20,fontSize:14,lineHeight:1.8,whiteSpace:"pre-wrap",fontFamily:"'Newsreader',Georgia,serif",maxHeight:600,overflowY:"auto"}}>{webR}</div>
+          </div>
+        )}
+
+        {!webR&&!isWS&&(
+          hist.length>0?(
+            <div><h3 style={{fontSize:12,fontWeight:700,textTransform:"uppercase",letterSpacing:"1px",color:"#6B7280",marginBottom:10}}>Previous Searches</h3>
+              {hist.map((h,i)=><div key={i} onClick={()=>setWebR(h.results)} style={{background:"#fff",border:"1px solid #E5E1D8",borderRadius:10,padding:"12px 16px",marginBottom:8,cursor:"pointer",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <div><p style={{margin:0,fontSize:14,fontWeight:600,color:"#1B2A4A"}}>🔍 {h.q}</p><p style={{margin:"4px 0 0",fontSize:11,color:"#9CA3AF"}}>{new Date(h.ts).toLocaleDateString()}</p></div>
+                <span style={{fontSize:12,color:"#6B7280"}}>View →</span>
+              </div>)}
+            </div>
+          ):(
+            <div style={{background:"#fff",border:"1px solid #E5E1D8",borderRadius:12,padding:48,textAlign:"center"}}>
+              <p style={{fontSize:48,margin:"0 0 12px"}}>🌐</p>
+              <h3 style={{margin:"0 0 8px",fontFamily:"'Newsreader',Georgia,serif",color:"#1B2A4A"}}>Discover grants across the web</h3>
+              <p style={{color:"#6B7280",fontSize:14,maxWidth:420,margin:"0 auto"}}>Search for opportunities matching JEFA's mission. Try a suggested search above.</p>
+            </div>
+          )
+        )}
+      </div>
+    )}
+
+    {/* 📋 MY GRANTS */}
+    {tab==="discover"&&(
+      <div style={{marginTop:24}}>
+        <div style={{position:"relative",marginBottom:14}}>
+          <span style={{position:"absolute",left:12,top:"50%",transform:"translateY(-50%)",fontSize:15,color:"#9CA3AF"}}>🔍</span>
+          <input type="text" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Filter by name, funder, keyword..."
+            style={{width:"100%",padding:"9px 12px 9px 36px",border:"1px solid #D1D5DB",borderRadius:8,fontSize:13,background:"#fff",boxSizing:"border-box",outline:"none"}}/>
+          {search&&<button onClick={()=>setSearch("")} style={{position:"absolute",right:8,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",cursor:"pointer",fontSize:14,color:"#9CA3AF"}}>✕</button>}
+        </div>
+        {search&&<p style={{fontSize:13,color:"#6B7280",marginBottom:10}}><strong style={{color:"#1B2A4A"}}>{filtered.length}</strong> result{filtered.length!==1&&"s"} for "{search}"</p>}
+        <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:20}}>
+          {CATS.map(c=><button key={c} onClick={()=>setCatF(c)} style={{padding:"6px 14px",borderRadius:20,border:"1px solid",fontSize:12,fontWeight:500,cursor:"pointer",borderColor:catF===c?"#1B2A4A":"#D1D5DB",background:catF===c?"#1B2A4A":"#fff",color:catF===c?"#E8D48B":"#4B5563"}}>{c}</button>)}
+        </div>
+        {filtered.length===0&&<div style={{background:"#fff",border:"1px solid #E5E1D8",borderRadius:12,padding:36,textAlign:"center"}}><p style={{fontSize:14,color:"#6B7280"}}>No matches. <button onClick={()=>{setTab("search");setWebQ(search)}} style={{background:"none",border:"none",color:"#C9A84C",cursor:"pointer",fontWeight:600,fontSize:14,textDecoration:"underline"}}>Search the web for "{search}"</button></p></div>}
+        <div style={{display:"flex",flexDirection:"column",gap:12}}>
+          {filtered.sort((a,b)=>b.fit-a.fit).map(g=>(
+            <div key={g.id} onClick={()=>setSel(sel?.id===g.id?null:g)} style={{background:"#fff",border:"1px solid #E5E1D8",borderRadius:12,padding:"18px 20px",cursor:"pointer",borderLeft:`4px solid ${g.fit>=90?"#C9A84C":g.fit>=85?"#6B7280":"#D1D5DB"}`}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",flexWrap:"wrap",gap:12}}>
+                <div style={{flex:1,minWidth:200}}>
+                  <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:6,flexWrap:"wrap"}}>
+                    <h3 style={{margin:0,fontSize:16,fontWeight:600,color:"#1B2A4A",fontFamily:"'Newsreader',Georgia,serif"}}>{g.name}</h3>
+                    <span style={{padding:"2px 8px",borderRadius:10,fontSize:11,fontWeight:700,background:g.fit>=90?"linear-gradient(135deg,#FEF3C7,#FDE68A)":"#F3F4F6",color:g.fit>=90?"#92400E":"#6B7280"}}>{g.fit}% fit</span>
+                  </div>
+                  <p style={{margin:"0 0 8px",fontSize:13,color:"#6B7280"}}>{g.funder} · {g.category}</p>
+                  <p style={{margin:0,fontSize:14,color:"#374151",lineHeight:1.5}}>{g.description}</p>
+                </div>
+                <div style={{textAlign:"right",minWidth:110}}>
+                  <div style={{fontSize:16,fontWeight:700,color:"#1B2A4A",fontFamily:"'Newsreader',Georgia,serif"}}>{g.amount}</div>
+                  <div style={{fontSize:12,color:"#6B7280",marginTop:4}}>{g.deadline}</div>
+                  <div style={{marginTop:8,padding:"3px 10px",borderRadius:12,fontSize:11,fontWeight:600,display:"inline-block",background:ST[g.status].b,color:ST[g.status].c}}>{ST[g.status].l}</div>
+                </div>
+              </div>
+              {sel?.id===g.id&&(
+                <div className="fi" style={{marginTop:16,paddingTop:16,borderTop:"1px solid #E5E1D8"}}>
+                  <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16,marginBottom:16}}>
+                    <div><h4 style={{margin:"0 0 8px",fontSize:12,fontWeight:700,color:"#1B2A4A",textTransform:"uppercase",letterSpacing:"0.5px"}}>Requirements</h4><ul style={{margin:0,padding:"0 0 0 16px",fontSize:13,color:"#374151",lineHeight:1.8}}>{g.requirements.map((r,i)=><li key={i}>{r}</li>)}</ul></div>
+                    <div><h4 style={{margin:"0 0 8px",fontSize:12,fontWeight:700,color:"#1B2A4A",textTransform:"uppercase",letterSpacing:"0.5px"}}>Tips</h4><p style={{margin:0,fontSize:13,color:"#374151",lineHeight:1.6,fontStyle:"italic"}}>💡 {g.tips}</p></div>
+                  </div>
+                  <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+                    <select value={g.status} onChange={e=>{e.stopPropagation();setStatus(g.id,e.target.value)}} onClick={e=>e.stopPropagation()} style={{padding:"8px 12px",borderRadius:6,border:"1px solid #D1D5DB",fontSize:13,cursor:"pointer",background:"#fff"}}>
+                      {Object.entries(ST).map(([k,v])=><option key={k} value={k}>{v.l}</option>)}
+                    </select>
+                    <button onClick={e=>{e.stopPropagation();genDraft(g)}} style={{padding:"8px 20px",borderRadius:6,border:"none",background:"linear-gradient(135deg,#1B2A4A,#2D1B4E)",color:"#E8D48B",fontSize:13,fontWeight:600,cursor:"pointer"}}>✨ Generate Draft</button>
+                    {g.url&&<button onClick={e=>{e.stopPropagation();window.open(g.url,"_blank")}} style={{padding:"8px 16px",borderRadius:6,border:"1px solid #D1D5DB",background:"#fff",color:"#374151",fontSize:13,cursor:"pointer"}}>🔗 Funder</button>}
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {/* 📊 PIPELINE */}
+    {tab==="tracker"&&(
+      <div style={{marginTop:24}}>
+        {tracked.length===0?<div style={{background:"#fff",border:"1px solid #E5E1D8",borderRadius:12,padding:48,textAlign:"center"}}><p style={{fontSize:40,margin:"0 0 12px"}}>📋</p><h3 style={{margin:"0 0 8px",fontFamily:"'Newsreader',Georgia,serif",color:"#1B2A4A"}}>Pipeline empty</h3><p style={{color:"#6B7280",fontSize:14}}>Change a grant's status to track it here.</p></div>
+        :Object.entries(ST).filter(([k])=>k!=="not_started").map(([sk,cfg])=>{
+          const sg=tracked.filter(g=>g.status===sk);if(!sg.length)return null;
+          return(<div key={sk} style={{marginBottom:16}}><h3 style={{fontSize:12,fontWeight:700,textTransform:"uppercase",letterSpacing:"1px",color:cfg.c,marginBottom:8}}>{cfg.l} ({sg.length})</h3>
+            {sg.map(g=><div key={g.id} style={{background:"#fff",border:"1px solid #E5E1D8",borderRadius:10,padding:"14px 18px",marginBottom:8,borderLeft:`3px solid ${cfg.c}`,display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:10}}>
+              <div><h4 style={{margin:0,fontSize:15,color:"#1B2A4A",fontFamily:"'Newsreader',Georgia,serif"}}>{g.name}</h4><p style={{margin:"4px 0 0",fontSize:12,color:"#6B7280"}}>{g.funder} · {g.amount}</p></div>
+              <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                <select value={g.status} onChange={e=>setStatus(g.id,e.target.value)} style={{padding:"6px 10px",borderRadius:6,border:"1px solid #D1D5DB",fontSize:12,cursor:"pointer"}}>{Object.entries(ST).map(([k,v])=><option key={k} value={k}>{v.l}</option>)}</select>
+                <button onClick={()=>genDraft(g)} style={{padding:"6px 14px",borderRadius:6,border:"none",background:"#1B2A4A",color:"#E8D48B",fontSize:12,fontWeight:600,cursor:"pointer"}}>✨ Draft</button>
+              </div>
+            </div>)}
+          </div>)
+        })}
+      </div>
+    )}
+
+    {/* ✨ DRAFTS */}
+    {tab==="draft"&&(
+      <div style={{marginTop:24}}>
+        {dg&&(
+          <div className="fi" style={{background:"#fff",border:"1px solid #E5E1D8",borderRadius:12,padding:24,marginBottom:20}}>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16,flexWrap:"wrap",gap:10}}>
+              <div><h3 style={{margin:0,fontFamily:"'Newsreader',Georgia,serif",color:"#1B2A4A",fontSize:18}}>{isGen?"✨ Generating...":"📝 Draft Ready"}</h3><p style={{margin:"4px 0 0",fontSize:13,color:"#6B7280"}}>{dg.name} — {dg.funder}</p></div>
+              {dt&&!isGen&&<button onClick={()=>copy(dt)} style={{padding:"8px 16px",borderRadius:6,border:"1px solid #D1D5DB",background:copied?"#D1FAE5":"#fff",color:copied?"#059669":"#374151",fontSize:13,cursor:"pointer"}}>{copied?"✓ Copied":"📋 Copy"}</button>}
+            </div>
+            {isGen?<div style={{padding:40,textAlign:"center"}}><Spin/><p style={{color:"#6B7280",fontSize:14}}>Crafting your application...</p></div>
+              :<div style={{background:"#FAFAF7",border:"1px solid #E5E1D8",borderRadius:8,padding:24,fontSize:14,lineHeight:1.8,whiteSpace:"pre-wrap",fontFamily:"'Newsreader',Georgia,serif",maxHeight:500,overflowY:"auto"}}>{dt}</div>}
+          </div>
+        )}
+        {drafts.length>0&&<div><h3 style={{fontSize:12,fontWeight:700,textTransform:"uppercase",letterSpacing:"1px",color:"#6B7280",marginBottom:12}}>Saved ({drafts.length})</h3>
+          {drafts.map(d=><div key={d.id} onClick={()=>{setDg({name:d.grantName,funder:d.funder});setDt(d.content);setIsGen(false)}} style={{background:"#fff",border:"1px solid #E5E1D8",borderRadius:10,padding:"14px 18px",marginBottom:8,cursor:"pointer",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+            <div><h4 style={{margin:0,fontSize:14,color:"#1B2A4A"}}>{d.grantName}</h4><p style={{margin:"4px 0 0",fontSize:12,color:"#6B7280"}}>{d.funder} · {new Date(d.ts).toLocaleDateString()}</p></div>
+            <span style={{fontSize:12,color:"#6B7280"}}>View →</span>
+          </div>)}
+        </div>}
+        {!dg&&!drafts.length&&<div style={{background:"#fff",border:"1px solid #E5E1D8",borderRadius:12,padding:48,textAlign:"center"}}><p style={{fontSize:40,margin:"0 0 12px"}}>✨</p><h3 style={{margin:"0 0 8px",fontFamily:"'Newsreader',Georgia,serif",color:"#1B2A4A"}}>No drafts yet</h3><p style={{color:"#6B7280",fontSize:14}}>Generate a draft from any grant to get started.</p></div>}
+      </div>
+    )}
+
+    {/* Stats */}
+    <div style={{marginTop:32,padding:"20px 24px",background:"#fff",border:"1px solid #E5E1D8",borderRadius:12,display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:16,textAlign:"center"}}>
+      {[{l:"Curated",v:grants.length,i:"🎯"},{l:"High Fit",v:grants.filter(g=>g.fit>=90).length,i:"⭐"},{l:"In Progress",v:tracked.length,i:"🔄"},{l:"Drafts",v:drafts.length,i:"📝"}].map(s=><div key={s.l}><div style={{fontSize:22}}>{s.i}</div><div style={{fontSize:24,fontWeight:700,color:"#1B2A4A",fontFamily:"'Newsreader',Georgia,serif"}}>{s.v}</div><div style={{fontSize:11,color:"#6B7280",marginTop:2}}>{s.l}</div></div>)}
+    </div>
+
+    </div>
+  </div>);
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
