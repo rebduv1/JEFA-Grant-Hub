@@ -37,13 +37,12 @@ const GRANTS=[
   {id:"maimonides",name:"Maimonides Fund",funder:"Maimonides Fund",amount:"$25,000 – $500,000",deadline:"By invitation / LOI",category:"Jewish Education",fit:89,description:"Supports Orthodox Jewish education and programs strengthening Jewish life in America.",url:"https://maimonidesfund.org",status:"not_started",requirements:["Letter of inquiry","Program details","Budget","Leadership bios"],tips:"Strong fit for Orthodox education. Emphasize traditional Jewish values."},
   {id:"walton",name:"Walton Family Foundation – School Choice",funder:"Walton Family Foundation",amount:"$25,000 – $500,000",deadline:"LOI – Rolling",category:"School Choice / SGO",fit:87,description:"Major funder of school choice and scholarship programs nationwide.",url:"https://waltonfamilyfoundation.org",status:"not_started",requirements:["Letter of inquiry","Theory of change","Budget","Capacity assessment"],tips:"Position JEFA as expanding options for underserved Jewish families."},
   {id:"legacy-heritage",name:"Legacy Heritage Fund",funder:"Legacy Heritage Fund",amount:"$25,000 – $200,000",deadline:"Annual cycle",category:"Jewish Education",fit:88,description:"Supports Jewish day schools and programs fostering Jewish continuity.",url:"https://legacyheritagefund.org",status:"not_started",requirements:["Full application","Three-year plan","Budget projections","Evaluation plan"],tips:"Emphasize sustainability and community partnerships. Values programs that scale."},
-  {id:"christian-allies",name:"ICEJ / Christian Zionist Grants",funder:"ICEJ & Christian Zionist Orgs",amount:"$5,000 – $50,000",deadline:"Rolling",category:"Interfaith / Education",fit:85,description:"Christian organizations funding Jewish education. Aligns with JEFA's covenant partnership model.",url:"https://icej.org",status:"not_started",requirements:["Program description","Partnership framework","Impact narrative","Budget"],tips:"Your interfaith covenant model is a strong differentiator."},
   {id:"delaware-community",name:"Delaware Community Foundation Grants",funder:"Delaware Community Foundation",amount:"$1,000 – $25,000",deadline:"Varies",category:"Community / Education",fit:82,description:"Supports education and community development in Delaware.",url:"https://delcf.org",status:"not_started",requirements:["501(c)(3) status","Delaware connection","Program budget","Board list"],tips:"Local grants are less competitive. Emphasize community roots."}
 ];
 
 const ST={not_started:{l:"Not Started",c:"#6B7280",b:"#F3F4F6"},researching:{l:"Researching",c:"#D97706",b:"#FEF3C7"},drafting:{l:"Drafting",c:"#2563EB",b:"#DBEAFE"},submitted:{l:"Submitted",c:"#7C3AED",b:"#EDE9FE"},awarded:{l:"Awarded!",c:"#059669",b:"#D1FAE5"},declined:{l:"Declined",c:"#DC2626",b:"#FEE2E2"}};
-const CATS=["All","Jewish Education","SGO Operations","School Choice / SGO","Education / Faith-Based","Interfaith / Education","Community / Education"];
-const SUGG=["Jewish day school grants 2026","SGO startup funding scholarship granting organization","Orthodox Jewish education foundation grants","school choice K-12 scholarship funding","faith-based education grants nonprofits","interfaith partnership education grants","Delaware education nonprofit grants","Education Freedom Tax Credit SGO funding"];
+const CATS=["All","Jewish Education","SGO Operations","School Choice / SGO","Education / Faith-Based","Community / Education"];
+const SUGG=["Jewish day school grants 2026","SGO startup funding scholarship granting organization","Orthodox Jewish education foundation grants","school choice K-12 scholarship funding","faith-based education grants nonprofits","Delaware education nonprofit grants","Education Freedom Tax Credit SGO funding"];
 
 function load(k,fb){try{const v=localStorage.getItem(k);return v?JSON.parse(v):fb}catch{return fb}}
 function persist(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
@@ -54,7 +53,7 @@ function App(){
   const[sel,setSel]=useState(null);
   const[catF,setCatF]=useState("All");
   const[search,setSearch]=useState("");
-  const[org,setOrg]=useState(()=>load("jefa-o",{name:"Jewish Education Fund of America (JEFA)",mission:"Support Orthodox Jewish children's Torah education through the Education Freedom Tax Credit, fostering a covenant partnership between Christians and Jewish families.",founded:"2025",location:"Delaware",taxStatus:"501(c)(3) – Scholarship Granting Organization",budget:"",served:"",programs:""}));
+  const[org,setOrg]=useState(()=>load("jefa-o",{name:"Jewish Education Fund of America (JEFA)",mission:"Support Orthodox Jewish children's Torah education through the Education Freedom Tax Credit, empowering Jewish families with access to quality Jewish day school scholarships.",founded:"2025",location:"Delaware",taxStatus:"501(c)(3) – Scholarship Granting Organization",budget:"",served:"",programs:""}));
   const[showS,setShowS]=useState(false);
   const[drafts,setDrafts]=useState(()=>load("jefa-d",[]));
   const[dg,setDg]=useState(null);
@@ -84,7 +83,7 @@ function App(){
     const q=query||webQ;if(!q.trim())return;
     setIsWS(true);setWebR("");setTab("search");
     try{
-      const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:headers(),body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,tools:[{type:"web_search_20250305",name:"web_search"}],messages:[{role:"user",content:`You are a grant researcher for the Jewish Education Fund of America (JEFA), a Scholarship Granting Organization supporting Orthodox Jewish children's Torah education through the Education Freedom Tax Credit. Based in Delaware with an interfaith covenant partnership model.
+      const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:headers(),body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,tools:[{type:"web_search_20250305",name:"web_search"}],messages:[{role:"user",content:`You are a grant researcher for the Jewish Education Fund of America (JEFA), a Scholarship Granting Organization supporting Orthodox Jewish children's Torah education through the Education Freedom Tax Credit. Based in Delaware, JEFA empowers Jewish families with access to quality Jewish day school scholarships.
 
 Search the web for: ${q}
 
@@ -111,7 +110,7 @@ Then provide 2-3 actionable NEXT STEPS. Only include real grants.`}]})});
     try{
       const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:headers(),body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:`Professional grant writer. Write a compelling LOI for:
 
-APPLICANT: ${org.name} | Mission: ${org.mission} | Founded: ${org.founded} | Location: ${org.location} | Status: ${org.taxStatus} | Budget: ${org.budget||"Pre-revenue startup"} | Served: ${org.served||"Preparing to serve Orthodox Jewish K-12 students"} | Programs: ${org.programs||"EFTC scholarship admin; donor engagement; interfaith partnerships"}
+APPLICANT: ${org.name} | Mission: ${org.mission} | Founded: ${org.founded} | Location: ${org.location} | Status: ${org.taxStatus} | Budget: ${org.budget||"Pre-revenue startup"} | Served: ${org.served||"Preparing to serve Orthodox Jewish K-12 students"} | Programs: ${org.programs||"EFTC scholarship admin; donor engagement; community outreach"}
 
 GRANT: ${grant.name} by ${grant.funder} | Amount: ${grant.amount} | Desc: ${grant.description} | Reqs: ${grant.requirements.join(", ")} | Tips: ${grant.tips}
 
